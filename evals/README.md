@@ -55,3 +55,37 @@ python -m evals.compare --dataset evals/multi-repo-cases.json --max-cases 12 --r
 评测结果每个策略完成即落盘。`--resume` 只补未完成策略，并校验资料、代码哈希、模型与参数；不覆盖既有成绩。状态正确率只看判断标签，严格证据通过率还要求有效最终提交、原文精确匹配和预设证据片段命中。预设片段集合不穷尽所有合理证据，严格分数可能低估语义正确性；`citation_support` 字段只是预设片段命中代理指标，不是人工语义支持率。
 
 基线直接接收所有冻结正文，Agent 从同一资料池按需检索。基线仍生成 quote 文本，Agent 可以选择 span_id，引用精确性对比包含程序约束的作用，不是纯模型能力对比。单次冻结实验不能证明稳定收益、全网搜索质量或生产可用性。
+
+## 多候选、多条件矩阵评测 v1
+
+`matrix-cases.json` 提供两个冻结任务，共 18 个候选 × 条件单元，覆盖完整矩阵、`unknown` 保留、错误候选证据、证据引用和执行成本。资料复用上面的 12 个固定 commit 案例，通过源数据哈希与 ID 引用，不复制资料，也不改写旧评测分数。
+
+```powershell
+# 离线校验数据集，不调用模型
+python -m evals.matrix_eval
+# 导出不含标签的 RepoScout TaskRequest
+python -m evals.matrix_eval --export-requests evals/results/matrix-requests.json
+# 将 RepoScout 生成的报告按 task_id 汇总为 {"tasks": [...]} 后评分
+python -m evals.matrix_eval --submission evals/results/matrix-submission.json --output evals/results/matrix-score.json
+```
+
+提交报告需保留 RepoScout 的 `assessments`、`evidence`、`sources` 和 `metrics`，并在每份报告上加入对应 `task_id`。评分逐项统计状态正确率、严格证据通过率、候选覆盖、条件覆盖、缺失/多余/重复单元、错误目标证据与无效引用；Token、请求数和耗时缺失时保留 `null`，不会补成零。导出的请求不含预期标签。
+
+当前标签仍为 `assistant_provisional`，未经过独立标注者复核；`unknown` 仅表示冻结资料不能确认，不代表项目不具备该能力。精确片段匹配是证据支持的严格代理指标，不等同于语义裁决。该工具负责离线评分，真实模型运行和报告采集仍需单独执行；真实 API 调用可能产生费用。
+
+### 标签盲审
+
+矩阵标签必须先经独立复核，再用于模型能力结论。盲审包包含候选、条件和固定原文，但不包含预期标签或评分引用映射；每位复核者单独填写完整矩阵和精确原文证据。
+
+```powershell
+python -m evals.review_matrix --export evals/reviews/reviewer-a.json --reviewer-id reviewer-a
+# 第二位复核者使用不同 reviewer-id，拿到未填写的盲审包后独立完成
+python -m evals.review_matrix --export evals/reviews/reviewer-b.json --reviewer-id reviewer-b
+# 复核者填写 status、evidence、rationale、reviewed_at 后分别验证
+python -m evals.review_matrix --validate evals/reviews/reviewer-a.json
+python -m evals.review_matrix --validate evals/reviews/reviewer-b.json
+# 查看逐格分歧；不会自动更新 benchmark 标签
+python -m evals.review_matrix --compare evals/reviews/reviewer-a.json evals/reviews/reviewer-b.json --output evals/reviews/agreement.json
+```
+
+校验会检查完整 18 格、不同复核者、时区时间戳、来源快照未改动，以及每条引文确属对应候选的冻结原文。状态一致率仅作描述；有分歧时需人工裁定，再显式更新数据集和版本哈希。不要将盲审输入和预期标签放在同一份发给复核者的文件中。

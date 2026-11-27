@@ -89,6 +89,10 @@ LangGraph 改造的 [验收说明](docs/langgraph-acceptance.md) 与 [真实模�
 
 12 个真实冻结资料任务来自 HTTPX、Pydantic、FastAPI 三个仓库，四策略对照的原始结果、失败案例和成本见 [收尾验收](docs/closeout-results.md)。标签由编码助手依据原文整理，未由独立标注者复核；它不是大规模准确率基准。工程测试通过与模型判断正确是不同指标。
 
+另有独立的 [多候选、多条件矩阵评测](evals/README.md#多候选多条件矩阵评测-v1)，覆盖 18 个候选-条件单元，检查完整矩阵、候选/条件错配、证据与成本。新标签仍待独立复核，不能作为能力准确率结论。
+
+矩阵标签可通过 [盲审标注包](evals/README.md#标签盲审)交由两位复核者独立核验，并对逐格分歧进行人工裁定；当前仓库尚未包含独立复核结果。
+
 ```powershell
 # 以下命令显式调用模型并产生费用，结果另存；默认不覆盖旧文件
 .\.venv\Scripts\python.exe -m evals.compare --dataset evals/multi-repo-cases.json --max-cases 12 --repeats 1 --live --output evals/results/my-comparison.json

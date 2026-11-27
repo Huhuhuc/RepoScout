@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "reposcout-matrix-v1",
+  "annotation_status": "assistant_provisional",
+  "source_dataset": "multi-repo-cases.json",
+  "source_dataset_sha256": "d865103266afb69e5a2ca6f1e5aa896a7d169f6cae7661ed744e52c4e5718786",
+  "scope": "Frozen candidate-by-condition matrices assembled from the existing pinned repository corpus. Unknown means not established by these materials. Labels are provisional and require independent review before capability claims.",
+  "tasks": [
+    {
+      "id": "python-library-capability-matrix",
+      "question": "Compare these Python projects against the integration checklist. Evaluate every project against every condition using only the frozen sources; preserve unknown when evidence is insufficient.",
+      "candidates": ["encode/httpx", "pydantic/pydantic", "fastapi/fastapi"],
+      "requirements": [
+        {"id": "R1", "text": "Provides both synchronous and asynchronous APIs."},
+        {"id": "R2", "text": "Enables HTTP/2 by default without additional configuration."},
+        {"id": "R3", "text": "Provides a strict validation mode that rejects values of the wrong type."},
+        {"id": "R4", "text": "Provides WebSocket endpoint support."}
+      ],
+      "source_case_ids": {
+        "encode/httpx": ["httpx-sync-async", "httpx-default-http2", "httpx-force-http2", "httpx-vector"],
+        "pydantic/pydantic": ["pydantic-strict", "pydantic-default-strict", "pydantic-json-date", "pydantic-pdf"],
+        "fastapi/fastapi": ["fastapi-websocket", "fastapi-websocket-process", "fastapi-background", "fastapi-exactly-once"]
+      },
+      "labels": [
+        {"repository": "encode/httpx", "requirement_id": "R1", "status": "supported", "evidence_case_id": "httpx-sync-async"},
+        {"repository": "encode/httpx", "requirement_id": "R2", "status": "unsupported", "evidence_case_id": "httpx-default-http2"},
+        {"repository": "encode/httpx", "requirement_id": "R3", "status": "unknown", "evidence_case_id": null},
+        {"repository": "encode/httpx", "requirement_id": "R4", "status": "unknown", "evidence_case_id": null},
+        {"repository": "pydantic/pydantic", "requirement_id": "R1", "status": "unknown", "evidence_case_id": null},
+        {"repository": "pydantic/pydantic", "requirement_id": "R2", "status": "unknown", "evidence_case_id": null},
+        {"repository": "pydantic/pydantic", "requirement_id": "R3", "status": "supported", "evidence_case_id": "pydantic-strict"},
+        {"repository": "pydantic/pydantic", "requirement_id": "R4", "status": "unknown", "evidence_case_id": null},
+        {"repository": "fastapi/fastapi", "requirement_id": "R1", "status": "unknown", "evidence_case_id": null},
+        {"repository": "fastapi/fastapi", "requirement_id": "R2", "status": "unknown", "evidence_case_id": null},
+        {"repository": "fastapi/fastapi", "requirement_id": "R3", "status": "unknown", "evidence_case_id": null},
+        {"repository": "fastapi/fastapi", "requirement_id": "R4", "status": "supported", "evidence_case_id": "fastapi-websocket"}
+      ]
+    },
+    {
+      "id": "web-service-runtime-matrix",
+      "question": "Assess the frozen web-service candidates for runtime and deployment constraints. Return one assessment for every candidate-condition pair.",
+      "candidates": ["encode/httpx", "fastapi/fastapi"],
+      "requirements": [
+        {"id": "R1", "text": "An in-memory WebSocket broadcast example works across multiple server processes."},
+        {"id": "R2", "text": "Can schedule background tasks to run after returning a response."},
+        {"id": "R3", "text": "HTTP/2 is enabled by default without additional configuration."}
+      ],
+      "source_case_ids": {
+        "encode/httpx": ["httpx-sync-async", "httpx-default-http2", "httpx-force-http2", "httpx-vector"],
+        "fastapi/fastapi": ["fastapi-websocket", "fastapi-websocket-process", "fastapi-background", "fastapi-exactly-once"]
+      },
+      "labels": [
+        {"repository": "encode/httpx", "requirement_id": "R1", "status": "unknown", "evidence_case_id": null},
+        {"repository": "encode/httpx", "requirement_id": "R2", "status": "unknown", "evidence_case_id": null},
+        {"repository": "encode/httpx", "requirement_id": "R3", "status": "unsupported", "evidence_case_id": "httpx-default-http2"},
+        {"repository": "fastapi/fastapi", "requirement_id": "R1", "status": "unsupported", "evidence_case_id": "fastapi-websocket-process"},
+        {"repository": "fastapi/fastapi", "requirement_id": "R2", "status": "supported", "evidence_case_id": "fastapi-background"},
+        {"repository": "fastapi/fastapi", "requirement_id": "R3", "status": "unknown", "evidence_case_id": null}
+      ]
+    }
+  ]
+}
