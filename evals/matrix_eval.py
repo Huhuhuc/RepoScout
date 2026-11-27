@@ -12,7 +12,8 @@ STATUSES = {'supported', 'unsupported', 'unknown', 'conflict'}
 
 def load_dataset(path=DATASET, source_path=SOURCE_DATASET):
     raw = json.loads(Path(path).read_text(encoding='utf-8'))
-    source_hash = hashlib.sha256(Path(source_path).read_bytes()).hexdigest()
+    source_bytes = Path(source_path).read_bytes().replace(b'\r\n', b'\n')
+    source_hash = hashlib.sha256(source_bytes).hexdigest()
     if raw.get('schema_version') != 1:
         raise ValueError('Unsupported matrix dataset schema_version')
     if raw.get('source_dataset_sha256') != source_hash:

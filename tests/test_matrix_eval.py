@@ -20,6 +20,19 @@ class MatrixEvaluationTests(unittest.TestCase):
         for task in self.dataset['tasks']:
             self.assertEqual(len(task['labels']), len(task['candidates']) * len(task['requirements']))
 
+    def test_source_dataset_hash_is_line_ending_independent(self):
+        source_bytes = SOURCE_DATASET.read_bytes().replace(b'\r\n', b'\n')
+        with tempfile.TemporaryDirectory() as directory:
+            for name, content in (
+                ('lf.json', source_bytes),
+                ('crlf.json', source_bytes.replace(b'\n', b'\r\n')),
+            ):
+                source_path = Path(directory) / name
+                source_path.write_bytes(content)
+                dataset, cases = load_dataset(DATASET, source_path)
+                self.assertEqual(len(dataset['tasks']), 2)
+                self.assertEqual(len(cases), 12)
+
     def test_scores_correct_grounded_matrix_and_costs(self):
         task = self.dataset['tasks'][0]
         report = {'task_id': task['id'], 'sources': [], 'evidence': [], 'assessments': [],

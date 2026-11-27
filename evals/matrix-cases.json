@@ -3,7 +3,7 @@
   "benchmark_id": "reposcout-matrix-v1",
   "annotation_status": "assistant_provisional",
   "source_dataset": "multi-repo-cases.json",
-  "source_dataset_sha256": "d865103266afb69e5a2ca6f1e5aa896a7d169f6cae7661ed744e52c4e5718786",
+  "source_dataset_sha256": "5bf18b4eb75f61b94f90e248b28145fd5551514905157b65bb9c6b5d3b92b8ab",
   "scope": "Frozen candidate-by-condition matrices assembled from the existing pinned repository corpus. Unknown means not established by these materials. Labels are provisional and require independent review before capability claims.",
   "tasks": [
     {
