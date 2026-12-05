@@ -13,6 +13,23 @@ def sample():
 
 
 class ReflectionTests(unittest.TestCase):
+    def test_ambiguous_identities_are_rejected_instead_of_overwritten(self):
+        for key in ('requirements', 'assessments', 'sources', 'evidence'):
+            with self.subTest(key=key):
+                report = sample()
+                report[key].append(copy.deepcopy(report[key][0]))
+                before = copy.deepcopy(report)
+                with self.assertRaisesRegex(ValueError, 'Duplicate'):
+                    reflect(report, [])
+                self.assertEqual(report, before)
+
+    def test_invalid_status_and_reference_shape_cannot_pass_review(self):
+        for change in ({'status': 'verified'}, {'evidence_ids': 'E1'}, {'evidence_ids': [None]}):
+            report = sample()
+            report['assessments'][0].update(change)
+            with self.assertRaises(ValueError):
+                reflect(report, [])
+
     def test_five_gap_types(self):
         changes = [("missing_cell", lambda r: r.update(assessments=[])),
                    ("missing_evidence", lambda r: r['assessments'][0].update(evidence_ids=[])),

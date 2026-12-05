@@ -8,6 +8,25 @@ def reflect(report: dict, cases: list[dict], *, round=1, unknown_threshold=0.5) 
     if isinstance(unknown_threshold, bool) or not 0 <= unknown_threshold <= 1:
         raise ValueError("unknown_threshold must be between 0 and 1")
     requirements = report.get("requirements", [])
+    # Ambiguous identities must not silently overwrite entries during indexing.
+    for collection, keys in ((requirements, ("id",)),
+                             (report.get("assessments", []), ("repository", "requirement_id")),
+                             (report.get("evidence", []), ("id",)),
+                             (report.get("sources", []), ("id",))):
+        identities = []
+        for item in collection:
+            identity = tuple(item.get(key) for key in keys)
+            if any(not isinstance(value, str) or not value.strip() for value in identity):
+                raise ValueError("Missing or invalid report identity")
+            if identity in identities:
+                raise ValueError("Duplicate report identity")
+            identities.append(identity)
+    for assessment in report.get("assessments", []):
+        if assessment.get("status") not in {"supported", "unsupported", "unknown", "conflict"}:
+            raise ValueError("Invalid assessment status")
+        refs = assessment.get("evidence_ids", [])
+        if not isinstance(refs, list) or any(not isinstance(ref, str) or not ref for ref in refs):
+            raise ValueError("Invalid evidence references")
     candidates = report.get("request", {}).get("repositories")
     if candidates is None:
         candidates = sorted({a["repository"] for a in report.get("assessments", [])}
